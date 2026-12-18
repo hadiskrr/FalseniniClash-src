@@ -1,0 +1,78 @@
+<script>
+
+(function (w, d) {
+  'use strict';
+  var SHOW_AFTER = 180, MIN_VISIBLE = 400, SLOW_AFTER = 8000, GIVE_UP = 15000;
+  var html = d.documentElement;
+  var el = d.getElementById('wcm-loader');
+  if (!el) return;
+  var bar = el.querySelector('.wcm-bar > i');
+  var slow = el.querySelector('.wcm-slow');
+  var app = null;
+  var state = { dom: false, fonts: !(d.fonts && d.fonts.ready), imgsTotal: 0, imgsDone: 0, load: false };
+  var shownAt = 0, finished = false, shown = 0, raf = 0;
+  html.classList.remove('no-js');
+  function target() {
+    if (state.load) return 1;
+    var p = 0;
+    if (state.dom) p += 0.3;
+    if (state.fonts) p += 0.2;
+    if (state.dom) p += 0.4 * (state.imgsTotal ? state.imgsDone / state.imgsTotal : 1);
+    return Math.min(p, 0.95);
+  }
+  function draw() {
+    if (!bar) return;
+    shown += (target() - shown) * 0.18;
+    bar.style.transform = 'scaleX(' + shown.toFixed(3) + ')';
+    if (!finished) raf = w.requestAnimationFrame(draw);
+  }
+  function show() {
+    if (finished || shownAt) return;
+    shownAt = performance.now();
+    html.classList.add('wcm-loading');
+    d.body.setAttribute('aria-busy', 'true');
+    app = d.getElementById('wcm-app');
+    if (app) app.setAttribute('inert', '');
+    draw();
+  }
+  function finish() {
+    if (finished) return;
+    finished = true;
+    clearTimeout(tShow); clearTimeout(tSlow); clearTimeout(tGiveUp);
+    var wait = shownAt ? Math.max(0, MIN_VISIBLE - (performance.now() - shownAt)) : 0;
+    if (shownAt && bar) bar.style.transform = 'scaleX(1)';
+    setTimeout(function () {
+      html.classList.remove('wcm-loading');
+      d.body.removeAttribute('aria-busy');
+      app = app || d.getElementById('wcm-app');
+      if (app) app.removeAttribute('inert');
+      w.cancelAnimationFrame(raf);
+      setTimeout(function () { el.hidden = true; }, 320);
+    }, wait);
+  }
+  var tShow = setTimeout(show, SHOW_AFTER);
+  var tSlow = setTimeout(function () {
+    if (slow && shownAt) slow.textContent = 'La connexion est lente. Le chargement continue.';
+  }, SLOW_AFTER);
+  var tGiveUp = setTimeout(finish, GIVE_UP);
+  function onDom() {
+    state.dom = true;
+    var imgs = Array.prototype.filter.call(d.images, function (i) {
+      return i.loading !== 'lazy' && !i.complete;
+    });
+    state.imgsTotal = imgs.length;
+    imgs.forEach(function (i) {
+      var done = function () { state.imgsDone++; };
+      i.addEventListener('load', done, { once: true });
+      i.addEventListener('error', done, { once: true });
+    });
+  }
+  if (d.readyState === 'loading') d.addEventListener('DOMContentLoaded', onDom); else onDom();
+  if (d.fonts && d.fonts.ready) d.fonts.ready.then(function () { state.fonts = true; });
+  if (d.readyState === 'complete') { state.load = true; finish(); }
+  else w.addEventListener('load', function () { state.load = true; finish(); });
+  w.addEventListener('pageshow', function (e) { if (e.persisted) { state.load = true; finish(); } });
+  w.WCM = w.WCM || {};
+  w.WCM.loader = { done: function () { state.load = true; finish(); } };
+})(window, document);
+</script>
