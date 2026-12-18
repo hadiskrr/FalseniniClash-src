@@ -54,7 +54,15 @@ const App = {
       $('#view-' + view + ' h1').focus({ preventScroll: true });
     }
   },
+  fullscreen(event) {
+    if (event.key !== 'F11') return;
+    event.preventDefault();
+    const root = document.documentElement;
+    if (document.fullscreenElement || document.webkitFullscreenElement) (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+    else (root.requestFullscreen || root.webkitRequestFullscreen).call(root);
+  },
   start() {
+    document.addEventListener('keydown', App.fullscreen);
     Dialogs.init();
     Panel.init();
     Auth.init();
