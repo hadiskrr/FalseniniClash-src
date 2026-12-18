@@ -1,0 +1,172 @@
+<a class="skip" href="#main">Aller au contenu</a>
+<div class="bg" aria-hidden="true"><i class="bg-a"></i><i class="bg-b"></i><i class="bg-c"></i></div>
+<div id="wcm-app" class="app">
+<header class="topbar">
+<span class="prize" id="top-prize"><svg class="i" aria-hidden="true"><use href="#i-trophy"/></svg>Cash Prize 50 €</span>
+<img class="logo" src="{{LOGO}}" alt="FalseniniClash" width="900" height="166" decoding="async">
+<div class="topbar-actions">
+<button type="button" class="btn" id="btn-logout" title="Se déconnecter" aria-label="Se déconnecter" hidden><span id="who"></span><svg class="i i-sm" aria-hidden="true"><use href="#i-logout"/></svg></button>
+<button type="button" class="btn btn-control" id="btn-panel" hidden><svg class="i i-sm" aria-hidden="true"><use href="#i-sliders"/></svg>Contrôle</button>
+</div>
+</header>
+<main id="main">
+
+<section class="view is-center" id="view-login" style="--w:26rem" hidden>
+<h1 class="sr-only" tabindex="-1">Connexion</h1>
+<form class="card" id="form-login" novalidate>
+<div class="field" id="field-login-user">
+<label for="login-user">Prénom</label>
+<input class="input" id="login-user" type="text" autocomplete="username" autocapitalize="none" spellcheck="false">
+</div>
+<div class="field" id="field-login-pw">
+<label for="login-pw">Mot de passe</label>
+<div class="pw">
+<input class="input" id="login-pw" type="password" autocomplete="current-password">
+<button type="button" class="btn-icon" data-reveal="login-pw" aria-label="Afficher le mot de passe"><svg class="i" aria-hidden="true"><use href="#i-eye"/></svg></button>
+</div>
+<p class="field-error">Mot de passe incorrect.</p>
+</div>
+<button type="submit" class="btn btn-primary btn-block">Entrer</button>
+</form>
+</section>
+
+<section class="view is-center" id="view-wait" style="--w:34rem" hidden>
+<h1 tabindex="-1">Connexion</h1>
+<p class="wait-text" id="wait-text" aria-live="polite"></p>
+</section>
+
+<section class="view is-center" id="view-pause" style="--w:72rem" hidden>
+<h1 class="sr-only" tabindex="-1">FalseniniClash</h1>
+<button type="button" class="pause-logo" id="pause-logo" aria-label="Lancer le tournoi"><img alt="FalseniniClash" width="900" height="166"></button>
+<p class="pause-prize">Cash Prize 50 €</p>
+<p class="pause-text" id="pause-text" aria-live="polite"></p>
+</section>
+
+<section class="view is-center" id="view-players" style="--w:62rem" hidden>
+<h1 tabindex="-1">Participants</h1>
+<ol class="slots" id="slots"></ol>
+<p class="count" id="players-count" aria-live="polite"></p>
+<div class="actions">
+<button type="button" class="btn btn-primary btn-lg" id="btn-players-save">Valider</button>
+</div>
+</section>
+
+<section class="view is-center" id="view-draw" style="--w:62rem" hidden>
+<h1 tabindex="-1">Tirage au sort</h1>
+<ol class="duos" id="duos"></ol>
+<div class="actions" id="draw-start">
+<button type="button" class="btn btn-ghost" id="btn-back">Participants</button>
+<button type="button" class="btn btn-primary btn-lg" id="btn-draw"><svg class="i" aria-hidden="true"><use href="#i-shuffle"/></svg>Tirer au sort</button>
+</div>
+<div class="actions" id="draw-actions" hidden>
+<button type="button" class="btn" id="btn-poster" hidden><svg class="i i-sm" aria-hidden="true"><use href="#i-download"/></svg>Affiche</button>
+<button type="button" class="btn btn-primary btn-lg" id="btn-draw-next"><span id="draw-next-label">Suivant</span> <svg class="i i-sm" aria-hidden="true"><use href="#i-arrow-right"/></svg></button>
+</div>
+</section>
+
+<section class="view is-center" id="view-portraits" style="--w:72rem" hidden>
+<h1 tabindex="-1">Portraits robots</h1>
+<p class="portrait-hint">Les portraits intégrés sont déjà là. Ajoutez-en d’autres si besoin. Ils sont tirés au sort après le tirage des demi-finales : chaque demi-finaliste en reçoit un différent.</p>
+<ul class="pgrid" id="portrait-grid"></ul>
+<button type="button" class="btn" id="btn-portraits-add"><svg class="i i-sm" aria-hidden="true"><use href="#i-plus"/></svg>Ajouter des portraits</button>
+<input type="file" id="portrait-file" accept="image/*" multiple hidden>
+<p class="count" id="portrait-count" aria-live="polite"></p>
+<div class="actions">
+<button type="button" class="btn btn-ghost" id="btn-portraits-back">Tirage</button>
+<button type="button" class="btn btn-primary btn-lg" id="btn-portraits-done">Valider <svg class="i i-sm" aria-hidden="true"><use href="#i-arrow-right"/></svg></button>
+</div>
+</section>
+
+<section class="view" id="view-bracket" style="--w:104rem" hidden>
+<h1 class="sr-only" tabindex="-1">Tableau</h1>
+<div class="board-head">
+<p class="stage" id="stage" aria-live="polite"></p>
+<div class="board-actions">
+<button type="button" class="btn btn-primary" id="btn-winner" hidden>Vainqueur</button>
+</div>
+</div>
+<div class="bracket" id="bracket"></div>
+</section>
+
+<section class="view is-center" id="view-result" style="--w:66rem" hidden>
+<div class="win">
+<div class="win-face" id="champion-avatar"></div>
+<div class="win-info">
+<p class="win-eyebrow">Vainqueur</p>
+<h1 class="champion" id="champion" tabindex="-1"></h1>
+<span class="win-line" aria-hidden="true"></span>
+<p class="gain">Cash Prize 50 €</p>
+<p class="path-title">A battu</p>
+<ul class="path" id="path"></ul>
+<div class="actions">
+<button type="button" class="btn btn-primary" id="btn-review">Tableau</button>
+</div>
+</div>
+</div>
+</section>
+
+</main>
+</div>
+
+<div class="clash" id="clash" role="dialog" aria-modal="true" aria-label="Clash" hidden></div>
+
+<dialog id="dlg-confirm" aria-labelledby="confirm-title">
+<form method="dialog" class="dialog-body">
+<h2 id="confirm-title">Confirmation</h2>
+<p id="confirm-message"></p>
+<div class="dialog-actions">
+<button type="submit" class="btn btn-ghost" value="cancel">Annuler</button>
+<button type="submit" class="btn btn-danger" id="confirm-ok" value="ok">Confirmer</button>
+</div>
+</form>
+</dialog>
+
+<dialog id="dlg-profiles" class="wide" aria-labelledby="profiles-title">
+<div class="dialog-body">
+<div class="dialog-head">
+<h2 id="profiles-title">Profils</h2>
+<button type="button" class="btn-icon" data-close aria-label="Fermer"><svg class="i" aria-hidden="true"><use href="#i-x"/></svg></button>
+</div>
+<ul class="plist" id="plist"></ul>
+<div class="dialog-actions">
+<button type="button" class="btn" id="btn-profiles-export"><svg class="i i-sm" aria-hidden="true"><use href="#i-download"/></svg>Enregistrer</button>
+<button type="button" class="btn" id="btn-profiles-import"><svg class="i i-sm" aria-hidden="true"><use href="#i-image"/></svg>Charger</button>
+<input type="file" id="profiles-file" accept=".json,application/json" hidden>
+<button type="button" class="btn btn-primary" id="btn-profile-new"><svg class="i i-sm" aria-hidden="true"><use href="#i-plus"/></svg>Nouveau profil</button>
+</div>
+</div>
+</dialog>
+
+<dialog id="dlg-profile" aria-labelledby="profile-title">
+<form class="dialog-body pform" id="form-profile" novalidate>
+<h2 id="profile-title">Profil</h2>
+<button type="button" class="pform-photo" id="pf-photo" aria-label="Choisir une photo"></button>
+<input type="file" id="pf-file" accept="image/*" hidden>
+<div class="field" id="field-pf-name">
+<label for="pf-name">Pseudo</label>
+<input class="input" id="pf-name" type="text" maxlength="20" autocomplete="off" spellcheck="false">
+<p class="field-error">Pseudo requis.</p>
+</div>
+<div class="dialog-actions">
+<button type="button" class="btn btn-danger" id="pf-delete" hidden><svg class="i i-sm" aria-hidden="true"><use href="#i-trash"/></svg>Supprimer</button>
+<button type="button" class="btn btn-ghost" id="pf-cancel">Annuler</button>
+<button type="submit" class="btn btn-primary">Enregistrer</button>
+</div>
+</form>
+</dialog>
+
+<dialog id="dlg-panel" class="wide panel-dlg" aria-labelledby="panel-title">
+<div class="dialog-body">
+<div class="dialog-head">
+<h2 id="panel-title">Panneau de contrôle</h2>
+<button type="button" class="btn-icon" data-close aria-label="Fermer"><svg class="i" aria-hidden="true"><use href="#i-x"/></svg></button>
+</div>
+<div id="panel-body"></div>
+<input type="file" id="account-file" accept="image/*" hidden>
+</div>
+</dialog>
+
+<div class="welcome" id="welcome" aria-live="polite" hidden></div>
+<div class="launch" id="launch" aria-hidden="true" hidden><i class="launch-a"></i><i class="launch-b"></i><b class="launch-line"></b><b class="launch-line"></b><b class="launch-line"></b><img class="launch-logo" alt=""></div>
+<div class="cam-zone" id="cam-zone" aria-hidden="true" hidden></div>
+<div class="toasts" id="toasts" aria-live="polite"></div>
