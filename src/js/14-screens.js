@@ -66,7 +66,6 @@ const Pause = {
   timer: 0,
   init() {
     $('#pause-logo img').src = $('.logo').src;
-    $('.launch-logo').src = $('.logo').src;
     $('#pause-logo').addEventListener('click', Pause.start);
   },
   ready: () => Live.admin() && State.phase === 'pause',
@@ -81,6 +80,27 @@ const Pause = {
   launch() {
     const node = $('#launch');
     if (reducedMotion()) return;
+    const view = $('#view-pause');
+    const box = view.getBoundingClientRect();
+    const logo = $('#pause-logo').getBoundingClientRect();
+    const cx = logo.left + logo.width / 2;
+    const cy = logo.top + logo.height / 2;
+    const slope = Math.tan(14 * Math.PI / 180);
+    node.style.cssText = '--cx:' + cx + 'px;--cy:' + cy + 'px;--x0:' + (cx + cy * slope) + 'px;--x1:' + (cx - (innerHeight - cy) * slope) + 'px';
+    const live = $$('.bg i');
+    $$('.launch-half', node).forEach((half) => {
+      const bg = $('.bg').cloneNode(true);
+      const copy = view.cloneNode(true);
+      [copy, ...$$('[id]', copy)].forEach((item) => item.removeAttribute('id'));
+      copy.className = 'launch-copy is-center';
+      copy.style.cssText = 'position:absolute;left:' + box.left + 'px;top:' + box.top + 'px;width:' + box.width + 'px;height:' + box.height + 'px;margin:0;padding:' + getComputedStyle(view).padding;
+      $('.pause-logo', copy).style.width = $('#pause-logo').offsetWidth + 'px';
+      half.replaceChildren(bg, copy, h('i', { class: 'launch-edge' }));
+      $$('i', bg).forEach((blob, i) => blob.getAnimations().forEach((animation, j) => {
+        const twin = live[i].getAnimations()[j];
+        if (twin) animation.currentTime = twin.currentTime;
+      }));
+    });
     node.hidden = true;
     void node.offsetWidth;
     node.hidden = false;
@@ -88,7 +108,8 @@ const Pause = {
     $('#view-bracket').classList.add('is-reveal');
     Pause.timer = setTimeout(() => {
       node.hidden = true;
+      $$('.launch-half', node).forEach((half) => half.replaceChildren());
       $('#view-bracket').classList.remove('is-reveal');
-    }, 2400);
+    }, 2000);
   }
 };
