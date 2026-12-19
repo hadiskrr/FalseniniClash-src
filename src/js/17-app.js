@@ -30,6 +30,7 @@ const App = {
     const changed = view !== ui.view;
     if (changed && ui.view === 'draw') Draw.stop();
     if (changed && ui.view === 'pause' && State.phase === 'live') Pause.launch();
+    if (changed && view === 'result' && ui.view !== 'wait' && ui.view !== 'login') Tease.play();
     ui.view = view;
     $$('.view').forEach((section) => { section.hidden = section.id !== 'view-' + view; });
     App.header(view);

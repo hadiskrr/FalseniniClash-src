@@ -1,3 +1,38 @@
+const Tease = {
+  seen: null,
+  timers: [],
+  play() {
+    const final = Tournament.match(Config.last, 0);
+    const champion = Tournament.champion();
+    const key = [State.order, final.p1, final.p2, champion].join('|');
+    if (Tease.seen === key) return;
+    Tease.seen = key;
+    if (reducedMotion()) return;
+    const node = $('#tease');
+    [final.p1, final.p2].forEach((slot, i) => {
+      const face = $$('.tease-face', node)[i];
+      face.className = 'tease-face ' + (i ? 'is-b' : 'is-a') + (slot === champion ? ' is-win' : ' is-lose');
+      face.replaceChildren(avatar(Prof.of(slot), 'av-xl'), h('span', { class: 'tease-label', text: Prof.name(slot) }));
+    });
+    $('.tease-name', node).textContent = Prof.name(champion);
+    Tease.timers.forEach(clearTimeout);
+    node.hidden = true;
+    void node.offsetWidth;
+    node.hidden = false;
+    let held = [];
+    Tease.timers = [
+      setTimeout(() => {
+        held = $('#view-result').getAnimations({ subtree: true });
+        held.forEach((animation) => { animation.cancel(); animation.pause(); });
+      }, 5550),
+      setTimeout(() => {
+        node.hidden = true;
+        held.forEach((animation) => animation.play());
+      }, 6050)
+    ];
+  }
+};
+
 const Result = {
   init() {
     $('#btn-review').addEventListener('click', () => {
@@ -50,6 +85,10 @@ const Pause = {
     void node.offsetWidth;
     node.hidden = false;
     clearTimeout(Pause.timer);
-    Pause.timer = setTimeout(() => { node.hidden = true; }, 1600);
+    $('#view-bracket').classList.add('is-reveal');
+    Pause.timer = setTimeout(() => {
+      node.hidden = true;
+      $('#view-bracket').classList.remove('is-reveal');
+    }, 2400);
   }
 };

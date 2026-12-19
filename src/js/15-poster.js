@@ -74,44 +74,106 @@ const Poster = {
     Poster.box(ctx, x - w / 2, y - size, w, size * 2, size, 'rgba(23,15,43,0.9)', 'rgba(244,244,244,0.7)');
     Poster.text(ctx, value, x, y + 1, Poster.font(800, size), '#f4f4f4');
   },
-  async card(ctx, round, m, x, y, w, h) {
-    const list = round ? State.semi : State.order;
-    Poster.box(ctx, x, y, w, h, 28, 'rgba(23,15,43,0.82)', 'rgba(185,172,219,0.35)');
-    Poster.pill(ctx, Draw.tag(round, m), x + w / 2, y + 44, 24);
-    const sides = [list[2 * m], list[2 * m + 1]];
-    for (const [i, slot] of sides.entries()) {
+  async assets() {
+    await document.fonts.load(Poster.font(900, 40));
+    return {
+      logo: await Poster.load($('.logo').src),
+      photos: await Promise.all(range(Config.playerCount).map((slot) => Poster.load(Prof.of(slot).photo)))
+    };
+  },
+  label(round, m) {
+    if (round) return Config.semiTheme;
+    return State.contexts ? Config.contexts[State.contexts[m]] : 'Duel ' + (m + 1);
+  },
+  card(ctx, assets, round, m, pair, label, glow) {
+    const [x, y, w, h] = round ? [m ? 980 : 120, 310, 820, 620] : [m % 2 ? 980 : 120, m < 2 ? 290 : 640, 820, 330];
+    Poster.box(ctx, x, y, w, h, 28, 'rgba(23,15,43,0.82)', glow ? '#f4f4f4' : 'rgba(185,172,219,0.35)');
+    Poster.pill(ctx, label, x + w / 2, y + 44, 24);
+    pair.forEach((slot, i) => {
       const profile = Prof.of(slot);
       const cx = i ? x + w - w / 4 : x + w / 4;
       const r = round ? 130 : 88;
       const cy = y + h / 2 - 4;
-      Poster.face(ctx, profile, await Poster.load(profile.photo), cx, cy, r);
+      Poster.face(ctx, profile, assets.photos[slot], cx, cy, r);
       Poster.text(ctx, profile.name, cx, cy + r + 40, Poster.font('italic 900', 40), '#f4f4f4', w / 2 - 40);
-    }
+    });
     Poster.text(ctx, 'VS', x + w / 2, y + h / 2 - 4, Poster.font('italic 900', 56), '#b9acdb');
   },
-  async download() {
-    if (!State.order || !State.contexts) return;
-    const round = State.semi ? 1 : 0;
-    await document.fonts.load(Poster.font(900, 40));
-    const canvas = h('canvas', { width: Poster.width, height: Poster.height });
-    const ctx = canvas.getContext('2d');
+  scene(ctx, assets, title, round, cards) {
     Poster.background(ctx);
-    const logo = await Poster.load($('.logo').src);
+    const logo = assets.logo;
     if (logo) ctx.drawImage(logo, (Poster.width - 760) / 2, 40, 760, 760 * logo.height / logo.width);
-    Poster.text(ctx, Config.rounds[round].long.toUpperCase(), Poster.width / 2, 230, Poster.font(800, 34), '#b9acdb');
-    if (round) {
-      await Poster.card(ctx, 1, 0, 120, 310, 820, 620);
-      await Poster.card(ctx, 1, 1, 980, 310, 820, 620);
-    } else {
-      for (const m of range(Config.rounds[0].size)) await Poster.card(ctx, 0, m, m % 2 ? 980 : 120, m < 2 ? 290 : 640, 820, 330);
-    }
+    Poster.text(ctx, title.toUpperCase(), Poster.width / 2, 230, Poster.font(800, 34), '#b9acdb');
+    cards.forEach(([pair, label, glow], m) => Poster.card(ctx, assets, round, m, pair, label, glow));
     Poster.pill(ctx, 'Cash Prize 50 €', Poster.width / 2, 1030, 26);
-    canvas.toBlob((blob) => {
-      const link = h('a', { href: URL.createObjectURL(blob), download: 'FalseniniClash-' + (round ? 'demi-finales' : 'quarts') + '.png' });
-      document.body.append(link);
-      link.click();
-      link.remove();
-      setTimeout(() => URL.revokeObjectURL(link.href), 1000);
-    }, 'image/png');
+  },
+  final(round) {
+    const list = round ? State.semi : State.order;
+    return range(Config.rounds[round].size).map((m) => [[list[2 * m], list[2 * m + 1]], Poster.label(round, m), false]);
+  },
+  save(blob, name) {
+    const link = h('a', { href: URL.createObjectURL(blob), download: name });
+    document.body.append(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+  },
+  canvas() {
+    const canvas = h('canvas', { width: Poster.width, height: Poster.height });
+    return [canvas, canvas.getContext('2d')];
+  },
+  async download() {
+    if (!State.order) return;
+    const round = State.semi ? 1 : 0;
+    const [canvas, ctx] = Poster.canvas();
+    Poster.scene(ctx, await Poster.assets(), Config.rounds[round].long, round, Poster.final(round));
+    canvas.toBlob((blob) => Poster.save(blob, 'FalseniniClash-' + (round ? 'demi-finales' : 'quarts') + '.png'), 'image/png');
+  },
+  busy: false,
+  async video(kind) {
+    const ctxs = kind === 'contexts';
+    if (Poster.busy || !State.order || (ctxs && !State.contexts)) return;
+    const type = ['video/mp4;codecs=avc1', 'video/mp4', 'video/webm;codecs=vp9', 'video/webm'].find((t) => window.MediaRecorder && MediaRecorder.isTypeSupported(t));
+    if (!type) {
+      Toast.show('Ce navigateur ne sait pas enregistrer de vidéo.', 'error');
+      return;
+    }
+    Poster.busy = true;
+    Toast.show('Vidéo en préparation, environ 7 secondes…');
+    const assets = await Poster.assets();
+    const [canvas, ctx] = Poster.canvas();
+    const final = Poster.final(0);
+    const spins = range(240).map(() => shuffle(range(Config.playerCount)));
+    const stops = final.map((card, m) => (ctxs ? 1000 : 1200) + m * (ctxs ? 800 : 900));
+    const duration = stops[stops.length - 1] + 2600;
+    const draw = (t) => {
+      const tick = Math.floor(t / 90);
+      Poster.scene(ctx, assets, ctxs ? 'Tirage des contextes' : 'Tirage au sort', 0, final.map(([pair, label], m) => {
+        if (t >= stops[m]) return [pair, ctxs ? label : 'Duel ' + (m + 1), t - stops[m] < 400];
+        if (ctxs) return [pair, Config.contexts[(tick + m) % Config.contexts.length], false];
+        return [spins[(tick + m * 31) % spins.length].slice(0, 2), 'Duel ' + (m + 1), false];
+      }));
+    };
+    const recorder = new MediaRecorder(canvas.captureStream(30), { mimeType: type, videoBitsPerSecond: 8000000 });
+    const chunks = [];
+    recorder.ondataavailable = (event) => { if (event.data.size) chunks.push(event.data); };
+    const stopped = new Promise((resolve) => { recorder.onstop = resolve; });
+    draw(0);
+    recorder.start();
+    const start = performance.now();
+    await new Promise((resolve) => {
+      const tick = () => {
+        const t = performance.now() - start;
+        draw(Math.min(t, duration));
+        if (t < duration) requestAnimationFrame(tick);
+        else resolve();
+      };
+      requestAnimationFrame(tick);
+    });
+    recorder.stop();
+    await stopped;
+    Poster.busy = false;
+    Poster.save(new Blob(chunks, { type }), 'FalseniniClash-' + (ctxs ? 'contextes' : 'tirage') + (type.includes('mp4') ? '.mp4' : '.webm'));
+    Toast.show('Vidéo téléchargée.');
   }
 };
